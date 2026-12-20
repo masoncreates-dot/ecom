@@ -39,6 +39,7 @@ class Renderer {
     this.rimCol = null;
     this.rimT = 0;
     this.level = 0;
+    this.banner = null;
   }
 
   // Visual reaction to simulation events.
@@ -65,6 +66,8 @@ class Renderer {
       this.flashCol = h.color;
       this.rimCol = h.color;
       this.rimT = 99;
+    } else if (ev.type === 'matchpoint') {
+      this.banner = { text: `MATCH POINT: ${h.name.toUpperCase()}!`, col: h.color, t: -0.35 };
     } else if (ev.type === 'bounce') {
       this.rings.push({ x: ev.x, y: ev.y, r: 10, a: 0.6, col: '#ffffff', w: 6, v: 300 });
     } else if (ev.type === 'close') {
@@ -108,6 +111,7 @@ class Renderer {
     this.flash = Math.max(0, this.flash - dt * 2.5);
     this.punch = Math.max(0, this.punch - dt * 3);
     this.rimT -= dt;
+    this.dt = dt;
     this.confetti(dt, m);
 
     g.setTransform(q, 0, 0, q, 0, 0);
@@ -478,6 +482,23 @@ class Renderer {
       g.restore();
     }
 
+    if (this.banner && m.phase === 'play') {
+      const b = this.banner;
+      b.t += this.dt || 0;
+      if (b.t > 0 && b.t < 1.8) {
+        const into = Math.min(1, b.t / 0.18), out = Math.max(0, (b.t - 1.5) / 0.3);
+        g.save();
+        g.globalAlpha = 1 - out;
+        g.fillStyle = 'rgba(14,6,26,0.78)';
+        g.fillRect(0, CY - 70, W * into, 140);
+        g.fillStyle = b.col;
+        g.fillRect(0, CY - 70, W * into, 8);
+        g.fillRect(0, CY + 62, W * into, 8);
+        g.translate(CX + (1 - into) * -400, CY);
+        fitText(g, b.text, 0, 4, 84, 1000, b.col, 14);
+        g.restore();
+      }
+    }
     if (m.phase === 'win' || m.phase === 'done') this.drawWin(g, m, wall);
   }
 

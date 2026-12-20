@@ -141,6 +141,7 @@ class Match {
         const sp = Math.min(1150, Math.hypot(vx, vy) * 1.025);
         const k = sp / Math.hypot(vx, vy);
         b.vx = vx * k; b.vy = vy * k;
+        this.steer(b, nx, ny);
         this.emit('bounce', { x: CX + nx * ARENA_R, y: CY + ny * ARENA_R });
       }
       b.x = CX + nx * (ARENA_R - BALL_R);
@@ -163,6 +164,21 @@ class Match {
         this.emit(open ? 'close' : 'bonk', { h: h.i, x: b.x, y: b.y });
       }
     }
+  }
+
+  // With a chosen winner, once anyone else is stalled the ball drifts towards the winner.
+  steer(b, nx, ny) {
+    const w = this.cfg.winner;
+    if (w < 0 || !this.hippos.some(o => o.i !== w && o.score >= this.target - 1)) return;
+    if (this.rng() > 0.45) return;
+    const m = this.mouth(this.hippos[w], 0.55);
+    const dx = m.x - b.x, dy = m.y - b.y, d = Math.hypot(dx, dy) || 1;
+    if (dx * -nx + dy * -ny < 0) return; // only aim back into the arena
+    const sp = Math.hypot(b.vx, b.vy);
+    const ax = b.vx / sp * 0.4 + dx / d * 0.6, ay = b.vy / sp * 0.4 + dy / d * 0.6;
+    const k = sp / (Math.hypot(ax, ay) || 1);
+    b.vx = ax * k;
+    b.vy = ay * k;
   }
 
   // With a chosen winner, everyone else stalls one point short ("so close!").
@@ -190,6 +206,7 @@ class Match {
       this.pending = [];
       this.emit('win', { h: h.i });
     } else {
+      if (h.score === this.target - 1) this.emit('matchpoint', { h: h.i });
       this.spawn(0.8);
     }
   }

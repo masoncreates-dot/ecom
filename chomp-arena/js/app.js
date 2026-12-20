@@ -163,6 +163,9 @@
       eng.snap(now);
     } else if (ev.type === 'close') {
       eng.clank(now);
+    } else if (ev.type === 'matchpoint') {
+      eng.beep(now + 0.35, 79);
+      eng.beep(now + 0.5, 84, true);
     } else if (ev.type === 'spawn') {
       eng.bounce(now, 60);
     }
