@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chomp Arena</title>
+<meta name="claude:search" content="Chomp Arena is a short-video maker for TikTok, Reels and Shorts. Six cartoon hippos lunge at a bouncing ball in a scenic arena, the soundtrack's beat drops every time one eats it, and viewers guess who wins. You pick names, scene, song (built-in or your own upload), points to win and an optional fixed winner, preview it, then record a vertical 9:16 video to download.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b0b33;--panel:#2a1250;--line:#4a2a7a;--ink:#fff6ea;--mute:#c7b5e6;--pink:#ff4f9a;--gold:#ffd23f;--cyan:#3de0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.btn,.chip b{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;letter-spacing:.01em}
+header{background:linear-gradient(180deg,#2b1055 0%,#7c2a8a 55%,#ff6f61 100%);padding:28px 20px 34px}
+header div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:end;gap:6px 24px}
+h1{font-size:clamp(40px,7vw,64px);line-height:1;margin:0;text-shadow:0 4px 0 #1a0b2e}
+header p{margin:0;font-size:18px;max-width:46ch;font-weight:700}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 60px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:12px;display:grid;gap:14px;justify-items:center}
+@media(max-width:860px){.stage{position:static}}
+.phone{width:min(100%,400px,calc((100vh - 190px) * 9 / 16));aspect-ratio:9/16;border-radius:30px;padding:8px;background:#0d0519;box-shadow:0 0 0 3px var(--line),0 20px 60px rgba(0,0,0,.5)}
+.phone canvas{width:100%;height:100%;display:block;border-radius:22px;background:#000}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.btn{border:0;border-radius:16px;min-height:52px;padding:10px 22px;font-size:22px;color:#1a0b2e;background:var(--gold);cursor:pointer;box-shadow:0 5px 0 #b38a00;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b38a00}
+.btn.rec{background:var(--pink);color:#fff;box-shadow:0 5px 0 #a3245d}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-within{outline:3px solid var(--cyan);outline-offset:2px}
+#status{min-height:24px;color:var(--mute);font-weight:700;text-align:center;margin:0}
+#status.live{color:var(--pink)}
+.panel{display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:18px;background:var(--panel);border-radius:20px;display:grid;gap:12px}
+legend{float:left;width:100%;padding:0;font-family:"Lilita One",sans-serif;font-size:24px;margin-bottom:2px}
+label{display:grid;gap:4px;font-weight:700;font-size:14px;color:var(--mute)}
+input[type=text],input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:#1b0b33;border:2px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.names label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:18px "Lilita One",sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.chip{position:relative;display:grid;gap:2px;padding:10px;border-radius:14px;border:3px solid transparent;cursor:pointer;color:#fff;min-height:64px;align-content:end;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){border-color:#fff;box-shadow:0 0 0 3px var(--pink)}
+.chip b{font-size:18px}
+.chip small{font-size:12px;opacity:.9}
+.check{grid-template-columns:auto 1fr;align-items:center;gap:10px;color:var(--ink)}
+.check input{width:22px;height:22px;accent-color:var(--pink)}
+.song-own[hidden]{display:none}
+.note{font-size:14px;color:var(--mute);margin:0}
+#out{display:grid;gap:10px;justify-items:center;width:100%}
+#out[hidden]{display:none}
+#out video{width:min(100%,280px);border-radius:16px;background:#000}
+#verdict{font-family:"Lilita One",sans-serif;font-size:24px;text-align:center;margin:0;min-height:0}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Chomp Arena</h1>
+  <p>Six hungry hippos, one bouncing ball, and a beat that drops on every chomp. Make the video, post it, let them guess who wins.</p>
+</div></header>
+
+<main>
+  <section class="stage" aria-label="Video preview">
+    <div class="phone"><canvas id="cv" width="540" height="960" aria-label="Video preview"></canvas></div>
+    <div class="actions">
+      <button class="btn" id="play" type="button">▶ Preview</button>
+      <button class="btn rec" id="rec" type="button">● Record video</button>
+      <button class="btn ghost" id="stop" type="button" disabled>Stop</button>
+    </div>
+    <p id="status" role="status">Press Preview to watch a match. Record makes the video.</p>
+    <p id="verdict"></p>
+    <div id="out" hidden>
+      <video id="vid" controls playsinline></video>
+      <div class="actions">
+        <button class="btn" id="save" type="button">⬇ Download video</button>
+      </div>
+      <p class="note" id="saveNote"></p>
+    </div>
+  </section>
+
+  <form class="panel" id="form" autocomplete="off">
+    <fieldset>
+      <legend>Match</legend>
+      <div class="row">
+        <label>Points to win
+          <select id="target"><option value="3" selected>3 (video about 30 s)</option><option value="5">5 (about 45 s)</option><option value="7">7 (about 65 s)</option></select>
+        </label>
+        <label>Balls at once
+          <select id="balls"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option></select>
+        </label>
+        <label>Winner
+          <select id="winner"><option value="-1" selected>Random</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Match number
+          <input type="number" id="seed" min="1" max="999999" step="1">
+        </label>
+        <label>Your guess (just for you)
+          <select id="guess"><option value="-1" selected>No guess</option></select>
+        </label>
+      </div>
+      <div class="actions" style="justify-content:start">
+        <button class="btn ghost" id="dice" type="button">🎲 New match</button>
+      </div>
+      <p class="note">The same match number always plays out the same way, so the video you record matches the preview you watched.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Hippos</legend>
+      <div class="names" id="names"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Text on the video</legend>
+      <label>Hook at the top <input type="text" id="hook" maxlength="40" value="GUESS WHO WINS 🦛"></label>
+      <label>Line under it <input type="text" id="sub" maxlength="48" value="Comment your pick 1–6 👇"></label>
+      <label>After the winner <input type="text" id="outro" maxlength="40" value="Did you guess right? 👀"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Scene</legend>
+      <div class="chips" id="themes"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Song</legend>
+      <div class="chips" id="songs"></div>
+      <div class="song-own" id="own" hidden>
+        <label>Audio file (mp3, wav, m4a)
+          <input type="file" id="file" accept="audio/*">
+        </label>
+        <div class="row">
+          <label>Start the song at (seconds) <input type="number" id="offset" min="0" step="0.5" value="0"></label>
+          <label>Each drop lasts (seconds) <input type="number" id="hold" min="1" max="12" step="0.5" value="3"></label>
+          <label>Song tempo (BPM) <input type="number" id="bpm" min="60" max="200" step="1" value="120"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="muffle" checked> Muffle the song until a hippo chomps, then open it up</label>
+        <p class="note" id="fileNote">Pick a song you have the rights to post. Set the start time to just before its drop.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Video</legend>
+      <div class="row">
+        <label>Size
+          <select id="quality"><option value="1" selected>1080 × 1920 (best)</option><option value="0.6667">720 × 1280 (faster phones)</option></select>
+        </label>
+      </div>
+      <p class="note">The video records while the match plays, so keep this tab open until it finishes. Chrome, Edge and Safari save MP4; Firefox saves WebM.</p>
+    </fieldset>
+  </form>
+</main>
+
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
